@@ -498,7 +498,7 @@ export const WizardPublicar = ({
     );
   }
 
-    // PASO 1: ORIGEN Y DESTINO
+  // PASO 1: ORIGEN Y DESTINO
   if (pasoWizard === 1) {
     return (
       <div className="bg-white p-5 sm:p-7 rounded-[40px] border shadow-sm space-y-5 animate-in slide-in-from-right relative max-h-[85vh] overflow-y-auto pb-24 no-scrollbar">
@@ -509,110 +509,76 @@ export const WizardPublicar = ({
         <div className="relative pl-6 space-y-4">
           <div className="absolute left-[11px] top-6 bottom-6 w-0.5 bg-slate-200" />
 
-                    {/* SALIDA */}
+          {/* SALIDA */}
           <div className="relative">
             <div className="absolute -left-[22px] top-1/2 -translate-y-1/2 w-4 h-4 bg-[#063971]/20 border-4 border-[#063971] rounded-full z-10" />
-            <div className="flex items-center gap-2 bg-slate-50 px-4 py-3.5 rounded-[25px] border border-slate-100 focus-within:border-[#063971]/50 transition-colors">
+            <div className="flex items-center gap-3 bg-slate-50/80 p-4 rounded-[25px] border border-slate-100 focus-within:bg-[#063971]/5 focus-within:border-[#063971]/50 transition-colors">
               <input
                 type="text"
                 placeholder="Ciudad de salida"
-                className="bg-transparent border-none outline-none focus:ring-0 text-sm font-bold text-[#1F2937] flex-1 min-w-0 placeholder:text-slate-400"
+                className="bg-transparent border-none outline-none focus:ring-0 text-sm font-bold text-[#1F2937] w-full placeholder:text-slate-400"
                 value={viajeForm.origen || ""}
                 onChange={(e) => manejarBusqueda(e.target.value, 'origen')}
               />
-              {viajeForm.origen && (
+              <div className="flex items-center gap-3 shrink-0">
+                {viajeForm.origen && (
+                  <X
+                    size={16}
+                    className="text-slate-300 active:scale-90 cursor-pointer"
+                    onClick={() => setViajeForm({ ...viajeForm, origen: "", coordsOrigen: null })}
+                  />
+                )}
+                <div className="w-[1px] h-5 bg-slate-200" />
                 <button
                   type="button"
-                  onClick={() => setViajeForm({ ...viajeForm, origen: "", coordsOrigen: null })}
-                  className="text-slate-400 shrink-0 p-1"
+                  onClick={() => {
+                    setTipoMapa('origen');
+                    setCoordsTemporales(viajeForm.coordsOrigen || { lat: 10.1620, lon: -67.9567 });
+                    setShowMapaModal(true);
+                  }}
+                  className="text-slate-400 hover:text-[#063971] active:scale-90 transition-all"
+                  title="Elegir en el mapa"
                 >
-                  <X size={16} />
                 </button>
-              )}
-              <div className="w-[1px] h-5 bg-slate-200 shrink-0" />
-              <button
-                type="button"
-                onClick={() => {
-                  setTipoMapa('origen');
-                  setCoordsTemporales(viajeForm.coordsOrigen || { lat: 10.1620, lon: -67.9567 });
-                  setShowMapaModal(true);
-                }}
-                style={{ minWidth: 24, minHeight: 24 }}
-                className="text-[#063971] shrink-0 flex items-center justify-center p-1"
-                title="Elegir en el mapa"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#063971"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ width: 20, height: 20, minWidth: 20, display: 'block' }}
-                >
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                  <line x1="8" y1="2" x2="8" y2="18" />
-                  <line x1="16" y1="6" x2="16" y2="22" />
-                </svg>
-              </button>
+              </div>
             </div>
           </div>
 
           {/* LLEGADA */}
           <div className="relative">
             <div className="absolute -left-[22px] top-1/2 -translate-y-1/2 w-4 h-4 bg-[#10B981]/20 border-4 border-[#10B981] rounded-full z-10" />
-            <div className="flex items-center gap-2 bg-slate-50 px-4 py-3.5 rounded-[25px] border border-slate-100 focus-within:border-[#10B981]/50 transition-colors">
+            <div className="flex items-center gap-3 bg-slate-50/80 p-4 rounded-[25px] border border-slate-100 focus-within:bg-[#10B981]/5 focus-within:border-[#10B981]/50 transition-colors">
               <input
                 type="text"
                 placeholder="Ciudad de llegada"
-                className="bg-transparent border-none outline-none focus:ring-0 text-sm font-bold text-[#1F2937] flex-1 min-w-0 placeholder:text-slate-400"
+                className="bg-transparent border-none outline-none focus:ring-0 text-sm font-bold text-[#1F2937] w-full placeholder:text-slate-400"
                 value={viajeForm.destino || ""}
                 onChange={(e) => manejarBusqueda(e.target.value, 'destino')}
               />
-              {viajeForm.destino && (
+              <div className="flex items-center gap-3 shrink-0">
+                {viajeForm.destino && (
+                  <X
+                    size={16}
+                    className="text-slate-300 active:scale-90 cursor-pointer"
+                    onClick={() => setViajeForm({ ...viajeForm, destino: "", coordsDestino: null })}
+                  />
+                )}
+                <div className="w-[1px] h-5 bg-slate-200" />
                 <button
                   type="button"
-                  onClick={() => setViajeForm({ ...viajeForm, destino: "", coordsDestino: null })}
-                  className="text-slate-400 shrink-0 p-1"
+                  onClick={() => {
+                    setTipoMapa('destino');
+                    setCoordsTemporales(viajeForm.coordsDestino || { lat: 10.1620, lon: -67.9567 });
+                    setShowMapaModal(true);
+                  }}
+                  className="text-slate-400 hover:text-[#10B981] active:scale-90 transition-all"
+                  title="Elegir en el mapa"
                 >
-                  <X size={16} />
                 </button>
-              )}
-              <div className="w-[1px] h-5 bg-slate-200 shrink-0" />
-              <button
-                type="button"
-                onClick={() => {
-                  setTipoMapa('destino');
-                  setCoordsTemporales(viajeForm.coordsDestino || { lat: 10.1620, lon: -67.9567 });
-                  setShowMapaModal(true);
-                }}
-                style={{ minWidth: 24, minHeight: 24 }}
-                className="text-[#10B981] shrink-0 flex items-center justify-center p-1"
-                title="Elegir en el mapa"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#10B981"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ width: 20, height: 20, minWidth: 20, display: 'block' }}
-                >
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                  <line x1="8" y1="2" x2="8" y2="18" />
-                  <line x1="16" y1="6" x2="16" y2="22" />
-                </svg>
-              </button>
+              </div>
             </div>
           </div>
-          
-          
-          
+
           {sugerencias.length > 0 && (
             <div className="absolute z-[110] w-[calc(100%-1.5rem)] bg-white border border-slate-100 rounded-2xl shadow-2xl overflow-hidden mt-1 top-full">
               {sugerencias.map((s, i) => (
