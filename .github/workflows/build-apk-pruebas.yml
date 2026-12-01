@@ -50,15 +50,15 @@ jobs:
 
       - name: Sincronización Capacitor e Íconos
         run: |
-          # 1. Instalamos Capacitor y GPS
-          npm install @capacitor/cli@latest @capacitor/core@latest @capacitor/android@latest @capacitor/push-notifications@latest @capacitor/geolocation@latest --legacy-peer-deps
+          # 1. Instalamos Capacitor y todos sus plugins en la misma versión
+          npm install @capacitor/cli@latest @capacitor/core@latest @capacitor/android@latest @capacitor/app@latest @capacitor/push-notifications@latest @capacitor/geolocation@latest --legacy-peer-deps
           
           # 2. Creamos el archivo de configuración en formato JSON (Velocidad Facebook: 500ms)
           echo '{"appId": "com.damelacola.app", "appName": "Dame la cola", "webDir": "dist", "server": {"androidScheme": "https"}, "plugins": {"SplashScreen": {"launchShowDuration": 500, "launchAutoHide": true, "backgroundColor": "#ffffff", "androidSplashResourceName": "splash", "androidScaleType": "CENTER_CROP", "showSpinner": false}}}' > capacitor.config.json
           rm -f capacitor.config.ts || true
           
           # 3. Agregamos la plataforma Android
-          npx cap add android || true
+          npx cap add android
           
           # 4. Copiamos el archivo de Firebase
           cp google-services.json android/app/ || true
@@ -76,13 +76,9 @@ jobs:
 
           # 🔥 8. MAGIA: USAR UNA SOLA IMAGEN PARA TODO 🔥
           mkdir -p assets
-          # Toma tu único archivo icon.png y lo copia para el ícono de la app
           cp icon.png assets/icon.png || echo "⚠️ No se encontró icon.png"
-          
-          # Duplica automáticamente tu icon.png para usarlo de pantalla de carga inicial
           cp icon.png assets/splash.png || echo "⚠️ No se pudo duplicar icon.png"
           
-          # Instala y ejecuta el generador automático de Capacitor
           npm install -g @capacitor/assets
           npx @capacitor/assets generate --android
 
@@ -100,3 +96,4 @@ jobs:
         with:
           name: DameLaCola-Test-APK
           path: android/app/build/outputs/apk/debug/*.apk
+          
