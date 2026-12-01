@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../../firebaseConfig';
-import { collection, query, where, getDocs, addDoc } from 'firebase/firestore'; 
-import { App } from '@capacitor/app';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { 
-  MapPin, Navigation, ShieldCheck, X, Map, Clock, Car, 
+  MapPin, X, Map, Clock, Car, 
   Check, AlertTriangle, AlertCircle 
 } from 'lucide-react'; 
 import Toast from './Toast'; 
@@ -242,7 +241,7 @@ const ModalHoraCustom = ({ isOpen, onClose, onConfirm, titulo, fechaSeleccionada
         setPeriodo(horaMinima >= 12 ? 'PM' : 'AM');
       }
     }
-  }, [isOpen, esHoy]);
+  }, [isOpen, esHoy, horaActual24]);
 
   if (!isOpen) return null;
 
@@ -385,98 +384,95 @@ export const WizardPublicar = ({
   };
 
   const confirmarUbicacionMapa = async () => {
-  if (!coordsTemporales) return;
-  setBuscandoDireccion(true);
+    if (!coordsTemporales) return;
+    setBuscandoDireccion(true);
 
-  const aplicarTexto = (textoFinal) => {
-    if (tipoMapa === 'origen') {
-      setViajeForm(prev => ({ ...prev, origen: textoFinal, coordsOrigen: coordsTemporales }));
-    } else {
-      setViajeForm(prev => ({ ...prev, destino: textoFinal, coordsDestino: coordsTemporales }));
+    const aplicarTexto = (textoFinal) => {
+      if (tipoMapa === 'origen') {
+        setViajeForm(prev => ({ ...prev, origen: textoFinal, coordsOrigen: coordsTemporales }));
+      } else {
+        setViajeForm(prev => ({ ...prev, destino: textoFinal, coordsDestino: coordsTemporales }));
+      }
+      setShowMapaModal(false);
+      setBuscandoDireccion(false);
+    };
+
+    if (window.google && window.google.maps && window.google.maps.Geocoder) {
+      const geocoder = new window.google.maps.Geocoder();
+      const latlng = { lat: Number(coordsTemporales.lat), lng: Number(coordsTemporales.lon) };
+
+      geocoder.geocode({ location: latlng }, (results, status) => {
+        if (status === 'OK' && results && results.length > 0) {
+          const comps = results[0].address_components || [];
+          const getComp = (tipos) => {
+            const item = comps.find(c => tipos.some(t => c.types.includes(t)));
+            return item ? item.long_name.trim() : "";
+          };
+
+          const calle = getComp(['route']);
+          const sector = getComp([
+            'neighborhood',
+            'sublocality_level_1',
+            'sublocality_level_2',
+            'sublocality',
+            'political'
+          ]);
+          const municipio = getComp(['locality', 'administrative_area_level_2']);
+
+          let basePartes = [calle, sector, municipio].filter(Boolean);
+
+          if (basePartes.length <= 1 && results[0].formatted_address) {
+            const ignorar = ['venezuela', 'carabobo', /^\d+$/];
+            const extraidos = results[0].formatted_address
+              .split(',')
+              .map(p => p.trim())
+              .filter(p => p && !ignorar.some(reg => typeof reg === 'string' ? p.toLowerCase() === reg : reg.test(p)));
+            if (extraidos.length > basePartes.length) {
+              basePartes = extraidos.slice(0, 3);
+            }
+          }
+
+          const unicos = [];
+          for (const p of basePartes) {
+            if (!unicos.some(u => u.toLowerCase() === p.toLowerCase())) {
+              unicos.push(p);
+            }
+          }
+
+          if (unicos.length > 0) {
+            aplicarTexto(unicos.slice(0, 3).join(", "));
+            return;
+          }
+        }
+        respaldoNominatim();
+      });
+      return;
     }
-    setShowMapaModal(false);
-    setBuscandoDireccion(false);
+
+    async function respaldoNominatim() {
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coordsTemporales.lat}&lon=${coordsTemporales.lon}&zoom=18`
+        );
+        if (!response.ok) throw new Error("Error en Nominatim");
+        const data = await response.json();
+
+        let txt = "Punto marcado en el mapa";
+        if (data.address) {
+          const calle = data.address.road || data.address.pedestrian || "";
+          const sector = data.address.neighbourhood || data.address.suburb || data.address.residential || "";
+          const ciudad = data.address.city || data.address.town || data.address.village || data.address.municipality || "";
+          const partes = [...new Set([calle, sector, ciudad].filter(Boolean))];
+          if (partes.length > 0) txt = partes.join(", ");
+        }
+        aplicarTexto(txt);
+      } catch (error) {
+        aplicarTexto("Punto marcado en el mapa");
+      }
+    }
+
+    respaldoNominatim();
   };
-
-  if (window.google && window.google.maps && window.google.maps.Geocoder) {
-    const geocoder = new window.google.maps.Geocoder();
-    const latlng = { lat: Number(coordsTemporales.lat), lng: Number(coordsTemporales.lon) };
-
-    geocoder.geocode({ location: latlng }, (results, status) => {
-      if (status === 'OK' && results && results.length > 0) {
-        const comps = results[0].address_components || [];
-        const getComp = (tipos) => {
-          const item = comps.find(c => tipos.some(t => c.types.includes(t)));
-          return item ? item.long_name.trim() : "";
-        };
-
-        const calle = getComp(['route']);
-        const sector = getComp([
-          'neighborhood',
-          'sublocality_level_1',
-          'sublocality_level_2',
-          'sublocality',
-          'political'
-        ]);
-        const municipio = getComp(['locality', 'administrative_area_level_2']);
-
-        // Si no hay calle/sector en components, sacar segmentos útiles de formatted_address
-        let basePartes = [calle, sector, municipio].filter(Boolean);
-
-        if (basePartes.length <= 1 && results[0].formatted_address) {
-          const ignorar = ['venezuela', 'carabobo', /^\d+$/];
-          const extraidos = results[0].formatted_address
-            .split(',')
-            .map(p => p.trim())
-            .filter(p => p && !ignorar.some(reg => typeof reg === 'string' ? p.toLowerCase() === reg : reg.test(p)));
-          if (extraidos.length > basePartes.length) {
-            basePartes = extraidos.slice(0, 3);
-          }
-        }
-
-        // Evitar duplicados (ej. "Los Guayos, Los Guayos")
-        const unicos = [];
-        for (const p of basePartes) {
-          if (!unicos.some(u => u.toLowerCase() === p.toLowerCase())) {
-            unicos.push(p);
-          }
-        }
-
-        if (unicos.length > 0) {
-          aplicarTexto(unicos.slice(0, 3).join(", "));
-          return;
-        }
-      }
-      respaldoNominatim();
-    });
-    return;
-  }
-
-  async function respaldoNominatim() {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coordsTemporales.lat}&lon=${coordsTemporales.lon}&zoom=18`
-      );
-      if (!response.ok) throw new Error("Error en Nominatim");
-      const data = await response.json();
-
-      let txt = "Punto marcado en el mapa";
-      if (data.address) {
-        const calle = data.address.road || data.address.pedestrian || "";
-        const sector = data.address.neighbourhood || data.address.suburb || data.address.residential || "";
-        const ciudad = data.address.city || data.address.town || data.address.village || data.address.municipality || "";
-        const partes = [...new Set([calle, sector, ciudad].filter(Boolean))];
-        if (partes.length > 0) txt = partes.join(", ");
-      }
-      aplicarTexto(txt);
-    } catch (error) {
-      aplicarTexto("Punto marcado en el mapa");
-    }
-  }
-
-  respaldoNominatim();
-};
-  
   
   const formatearHoraAmPm = (h24) => {
     if (!h24) return "Seleccionar";
@@ -509,7 +505,7 @@ export const WizardPublicar = ({
         <div className="relative pl-6 space-y-4">
           <div className="absolute left-[11px] top-6 bottom-6 w-0.5 bg-slate-200" />
 
-                    {/* SALIDA */}
+          {/* SALIDA */}
           <div className="relative">
             <div className="absolute -left-[22px] top-1/2 -translate-y-1/2 w-4 h-4 bg-[#063971]/20 border-4 border-[#063971] rounded-full z-10" />
             <div className="flex items-center gap-3 bg-slate-50/80 p-4 rounded-[25px] border border-slate-100 focus-within:bg-[#063971]/5 focus-within:border-[#063971]/50 transition-colors">
@@ -578,7 +574,6 @@ export const WizardPublicar = ({
               </div>
             </div>
           </div>
-          
 
           {sugerencias.length > 0 && (
             <div className="absolute z-[110] w-[calc(100%-1.5rem)] bg-white border border-slate-100 rounded-2xl shadow-2xl overflow-hidden mt-1 top-full">
