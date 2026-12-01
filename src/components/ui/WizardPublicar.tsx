@@ -532,10 +532,9 @@ export const WizardPublicar = ({
                     setCoordsTemporales(viajeForm.coordsOrigen || { lat: 10.1620, lon: -67.9567 });
                     setShowMapaModal(true);
                   }}
-                  className="text-slate-400 hover:text-[#063971] active:scale-90 transition-all text-sm"
+                  className="text-slate-400 hover:text-[#063971] active:scale-90 transition-all flex items-center justify-center w-5 h-5"
                   title="Elegir en el mapa"
                 >
-                  📍
                 </button>
               </div>
             </div>
@@ -568,14 +567,14 @@ export const WizardPublicar = ({
                     setCoordsTemporales(viajeForm.coordsDestino || { lat: 10.1620, lon: -67.9567 });
                     setShowMapaModal(true);
                   }}
-                  className="text-slate-400 hover:text-[#10B981] active:scale-90 transition-all text-sm"
+                  className="text-slate-400 hover:text-[#10B981] active:scale-90 transition-all flex items-center justify-center w-5 h-5"
                   title="Elegir en el mapa"
                 >
-                  📍
                 </button>
               </div>
             </div>
           </div>
+          
           
 
           {sugerencias.length > 0 && (
