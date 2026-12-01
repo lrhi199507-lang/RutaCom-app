@@ -24,7 +24,7 @@ jobs:
           npm install --force --legacy-peer-deps
           npm install -D tailwindcss @tailwindcss/vite postcss autoprefixer vite @vitejs/plugin-react typescript ts-node --legacy-peer-deps
           
-          npm install firebase lucide-react clsx tailwind-merge class-variance-authority @radix-ui/react-slot react-leaflet leaflet @capacitor/geolocation --legacy-peer-deps
+          npm install firebase lucide-react clsx tailwind-merge class-variance-authority @radix-ui/react-slot react-leaflet leaflet framer-motion wouter @capacitor/geolocation --legacy-peer-deps
           
           echo '<!DOCTYPE html>
           <html lang="es">
@@ -50,8 +50,8 @@ jobs:
 
       - name: Sincronización Capacitor e Íconos
         run: |
-          # 1. Instalamos Capacitor y todos sus plugins en la misma versión
-          npm install @capacitor/cli@latest @capacitor/core@latest @capacitor/android@latest @capacitor/app@latest @capacitor/push-notifications@latest @capacitor/geolocation@latest --legacy-peer-deps
+          # 1. Instalamos Capacitor y todos los plugins de tu package.json en la misma versión
+          npm install @capacitor/cli@latest @capacitor/core@latest @capacitor/android@latest @capacitor/app@latest @capacitor/camera@latest @capacitor/preferences@latest @capacitor/filesystem@latest @capacitor/push-notifications@latest @capacitor/geolocation@latest --legacy-peer-deps
           
           # 2. Creamos el archivo de configuración en formato JSON (Velocidad Facebook: 500ms)
           echo '{"appId": "com.damelacola.app", "appName": "Dame la cola", "webDir": "dist", "server": {"androidScheme": "https"}, "plugins": {"SplashScreen": {"launchShowDuration": 500, "launchAutoHide": true, "backgroundColor": "#ffffff", "androidSplashResourceName": "splash", "androidScaleType": "CENTER_CROP", "showSpinner": false}}}' > capacitor.config.json
@@ -69,6 +69,9 @@ jobs:
           
           # 6. Sincronizamos
           npx cap sync android
+
+          # 6b. Asegura compatibilidad con Android Gradle Plugin reciente en plugins Capacitor
+          find node_modules/@capacitor -name "build.gradle" -exec sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" {} +
           
           # 7. INYECCIÓN DE VERSIÓN DE PRUEBAS
           sed -i 's/versionCode [0-9]*/versionCode 999/' android/app/build.gradle
