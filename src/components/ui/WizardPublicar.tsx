@@ -505,7 +505,7 @@ export const WizardPublicar = ({
         <div className="relative pl-6 space-y-4">
           <div className="absolute left-[11px] top-6 bottom-6 w-0.5 bg-slate-200" />
 
-          {/* SALIDA */}
+                    {/* SALIDA */}
           <div className="relative">
             <div className="absolute -left-[22px] top-1/2 -translate-y-1/2 w-4 h-4 bg-[#063971]/20 border-4 border-[#063971] rounded-full z-10" />
             <div className="flex items-center gap-3 bg-slate-50/80 p-4 rounded-[25px] border border-slate-100 focus-within:bg-[#063971]/5 focus-within:border-[#063971]/50 transition-colors">
@@ -532,9 +532,10 @@ export const WizardPublicar = ({
                     setCoordsTemporales(viajeForm.coordsOrigen || { lat: 10.1620, lon: -67.9567 });
                     setShowMapaModal(true);
                   }}
-                  className="text-slate-400 hover:text-[#063971] active:scale-90 transition-all"
+                  className="text-slate-400 hover:text-[#063971] active:scale-90 transition-all text-sm"
                   title="Elegir en el mapa"
                 >
+                  📍
                 </button>
               </div>
             </div>
@@ -567,13 +568,15 @@ export const WizardPublicar = ({
                     setCoordsTemporales(viajeForm.coordsDestino || { lat: 10.1620, lon: -67.9567 });
                     setShowMapaModal(true);
                   }}
-                  className="text-slate-400 hover:text-[#10B981] active:scale-90 transition-all"
+                  className="text-slate-400 hover:text-[#10B981] active:scale-90 transition-all text-sm"
                   title="Elegir en el mapa"
                 >
+                  📍
                 </button>
               </div>
             </div>
           </div>
+          
 
           {sugerencias.length > 0 && (
             <div className="absolute z-[110] w-[calc(100%-1.5rem)] bg-white border border-slate-100 rounded-2xl shadow-2xl overflow-hidden mt-1 top-full">
