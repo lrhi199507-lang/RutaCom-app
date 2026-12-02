@@ -383,7 +383,7 @@ export const WizardPublicar = ({
     });
   };
 
-  const confirmarUbicacionMapa = async () => {
+    const confirmarUbicacionMapa = async () => {
     if (!coordsTemporales) return;
     setBuscandoDireccion(true);
 
@@ -395,6 +395,24 @@ export const WizardPublicar = ({
       }
       setShowMapaModal(false);
       setBuscandoDireccion(false);
+    };
+
+    const limpiarPartes = (partes) => {
+      const ignorar = ['venezuela', 'carabobo', 'los guayos', /^\d+$/];
+      const resultado = [];
+
+      for (const raw of partes) {
+        const p = (raw || "").trim();
+        if (!p) continue;
+        const esRuido = ignorar.some(reg =>
+          typeof reg === 'string' ? p.toLowerCase() === reg : reg.test(p)
+        );
+        if (esRuido) continue;
+        if (!resultado.some(u => u.toLowerCase() === p.toLowerCase())) {
+          resultado.push(p);
+        }
+      }
+      return resultado;
     };
 
     if (window.google && window.google.maps && window.google.maps.Geocoder) {
@@ -414,33 +432,36 @@ export const WizardPublicar = ({
             'neighborhood',
             'sublocality_level_1',
             'sublocality_level_2',
+            'sublocality_level_3',
             'sublocality',
-            'political'
+            'premise',
+            'colloquial_area'
           ]);
           const municipio = getComp(['locality', 'administrative_area_level_2']);
 
-          let basePartes = [calle, sector, municipio].filter(Boolean);
+          let partes = limpiarPartes([calle, sector]);
 
-          if (basePartes.length <= 1 && results[0].formatted_address) {
-            const ignorar = ['venezuela', 'carabobo', /^\d+$/];
-            const extraidos = results[0].formatted_address
-              .split(',')
-              .map(p => p.trim())
-              .filter(p => p && !ignorar.some(reg => typeof reg === 'string' ? p.toLowerCase() === reg : reg.test(p)));
-            if (extraidos.length > basePartes.length) {
-              basePartes = extraidos.slice(0, 3);
+          if (partes.length === 0 && results[0].formatted_address) {
+            const trozos = results[0].formatted_address.split(',').map(s => s.trim());
+            // Toma los segmentos antes de "Los Guayos" o antes del estado/país
+            const idxGuayos = trozos.findIndex(t => t.toLowerCase().includes('los guayos'));
+            const candidatos = idxGuayos > 0 ? trozos.slice(0, idxGuayos) : trozos.slice(0, 2);
+            partes = limpiarPartes(candidatos);
+          }
+
+          if (municipio) {
+            partes.push(municipio);
+          }
+
+          const finalUnicos = [];
+          for (const p of partes) {
+            if (!finalUnicos.some(u => u.toLowerCase() === p.toLowerCase())) {
+              finalUnicos.push(p);
             }
           }
 
-          const unicos = [];
-          for (const p of basePartes) {
-            if (!unicos.some(u => u.toLowerCase() === p.toLowerCase())) {
-              unicos.push(p);
-            }
-          }
-
-          if (unicos.length > 0) {
-            aplicarTexto(unicos.slice(0, 3).join(", "));
+          if (finalUnicos.length > 0) {
+            aplicarTexto(finalUnicos.slice(0, 3).join(", "));
             return;
           }
         }
@@ -460,8 +481,19 @@ export const WizardPublicar = ({
         let txt = "Punto marcado en el mapa";
         if (data.address) {
           const calle = data.address.road || data.address.pedestrian || "";
-          const sector = data.address.neighbourhood || data.address.suburb || data.address.residential || "";
-          const ciudad = data.address.city || data.address.town || data.address.village || data.address.municipality || "";
+          const sector =
+            data.address.neighbourhood ||
+            data.address.suburb ||
+            data.address.quarter ||
+            data.address.residential ||
+            data.address.hamlet ||
+            "";
+          const ciudad =
+            data.address.city ||
+            data.address.town ||
+            data.address.village ||
+            data.address.municipality ||
+            "";
           const partes = [...new Set([calle, sector, ciudad].filter(Boolean))];
           if (partes.length > 0) txt = partes.join(", ");
         }
