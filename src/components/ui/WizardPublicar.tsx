@@ -505,7 +505,7 @@ export const WizardPublicar = ({
         <div className="relative pl-6 space-y-4">
           <div className="absolute left-[11px] top-6 bottom-6 w-0.5 bg-slate-200" />
 
-                    {/* SALIDA */}
+                              {/* SALIDA */}
           <div className="relative">
             <div className="absolute -left-[22px] top-1/2 -translate-y-1/2 w-4 h-4 bg-[#063971]/20 border-4 border-[#063971] rounded-full z-10" />
             <div className="flex items-center gap-3 bg-slate-50/80 p-4 rounded-[25px] border border-slate-100 focus-within:bg-[#063971]/5 focus-within:border-[#063971]/50 transition-colors">
@@ -535,6 +535,22 @@ export const WizardPublicar = ({
                   className="text-slate-400 hover:text-[#063971] active:scale-90 transition-all flex items-center justify-center w-5 h-5"
                   title="Elegir en el mapa"
                 >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ width: '18px', height: '18px', minWidth: '18px', display: 'block' }}
+                  >
+                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                    <line x1="9" x2="9" y1="3" y2="18" />
+                    <line x1="15" x2="15" y1="6" y2="21" />
+                  </svg>
                 </button>
               </div>
             </div>
@@ -570,12 +586,26 @@ export const WizardPublicar = ({
                   className="text-slate-400 hover:text-[#10B981] active:scale-90 transition-all flex items-center justify-center w-5 h-5"
                   title="Elegir en el mapa"
                 >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ width: '18px', height: '18px', minWidth: '18px', display: 'block' }}
+                  >
+                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                    <line x1="9" x2="9" y1="3" y2="18" />
+                    <line x1="15" x2="15" y1="6" y2="21" />
+                  </svg>
                 </button>
               </div>
             </div>
           </div>
-          
-          
 
           {sugerencias.length > 0 && (
             <div className="absolute z-[110] w-[calc(100%-1.5rem)] bg-white border border-slate-100 rounded-2xl shadow-2xl overflow-hidden mt-1 top-full">
